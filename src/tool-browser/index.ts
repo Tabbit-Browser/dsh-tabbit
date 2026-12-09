@@ -33,14 +33,16 @@
 import { readFile, stat } from 'node:fs/promises';
 
 import type { Context } from '@deepseek-ai/cordis';
-import { defineTool } from '@deepseek-ai/dsh-tools';
 
+import { importHostDependency } from '../host-dependencies.js';
 import { isUnknownTaskError, TabbitCliError } from '../runtime/errors.js';
 
 import type { ImageMediaType } from '@deepseek-ai/dsh-attachment';
 import type { ContentBlock } from '@deepseek-ai/dsh-llm';
 import type { JsonValue } from '@deepseek-ai/dsh-util-values';
 import type {} from '../core/index.js';
+
+const { defineTool } = await importHostDependency('@deepseek-ai/dsh-tools');
 
 /*
  * 工具说明（给模型看的使用手册）。要点：

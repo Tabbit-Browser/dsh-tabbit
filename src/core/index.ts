@@ -56,9 +56,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { Context } from '@deepseek-ai/cordis';
-// schemastery：dsh 全家桶用的运行时 schema 校验库（惯例以 z 引入，用法类似 zod）。
-import z from '@deepseek-ai/schemastery';
 
+import { importHostDependency } from '../host-dependencies.js';
 import { readHostVersion } from '../host-version.js';
 import { TabbitClient } from '../runtime/client.js';
 import { listAllTabs, type TabbitTabInventory } from '../runtime/endpoint.js';
@@ -75,6 +74,9 @@ import type {} from '@deepseek-ai/dsh-agent';
 import type {} from '@deepseek-ai/dsh-skill';
 import type {} from '@deepseek-ai/dsh-session';
 import type {} from '@deepseek-ai/dsh-system-prompt';
+
+// Schemastery 是 DSH 使用的运行时 schema 校验库。
+const { default: z } = await importHostDependency('@deepseek-ai/schemastery');
 
 /* settings 命名空间 `tabbit` 下的四个配置项（用户可在 dsh 设置界面或 settings.yaml 改，热加载）。 */
 export interface TabbitSettings {
@@ -93,7 +95,7 @@ export interface TabbitSettings {
 }
 
 /* 旧版 settings.register 使用的模式。 */
-export const SETTINGS_SCHEMA: z<TabbitSettings> = z.object({
+export const SETTINGS_SCHEMA = z.object({
   instance: z.string().default(''),
   launcherPath: z.string().default(''),
   pageAccess: z.union([z.const('ask'), z.const('always'), z.const('never')] as const).default('always'),
@@ -723,7 +725,7 @@ export const inject = ['settings'];
 export function apply(ctx: Context, config: CurrentConfig): void {
   // 旧版向 settings 注册命名空间；新版直接读 Config 的实时字段。
   const settings = ctx.settings as unknown as {
-    register?: (name: string, schema: z<TabbitSettings>) => { get(): TabbitSettings };
+    register?: (name: string, schema: typeof SETTINGS_SCHEMA) => { get(): TabbitSettings };
   };
   const legacyScope = settings.register?.('tabbit', SETTINGS_SCHEMA);
   let pendingSettings: ReturnType<typeof loadLegacySettings>;

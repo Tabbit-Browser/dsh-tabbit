@@ -4,8 +4,11 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { Context } from '@deepseek-ai/cordis';
-import { parse } from 'yaml';
+
+import { importHostDependency } from '../host-dependencies.js';
 import type { TabbitSettings } from './index.js';
+
+const { parse } = await importHostDependency('yaml');
 
 type SettingKey = keyof TabbitSettings;
 const SETTING_KEYS: SettingKey[] = ['instance', 'launcherPath', 'pageAccess', 'intranetFetch'];

@@ -89,7 +89,6 @@ import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import type { Context } from '@deepseek-ai/cordis';
-import { boundContextSummary, createUserMessage, freezeMessage } from '@deepseek-ai/dsh-llm';
 import type { ContentBlock, ContextFormed, UserMessage } from '@deepseek-ai/dsh-llm';
 
 /*
@@ -106,6 +105,7 @@ declare module '@deepseek-ai/dsh-llm' {
 }
 
 import { FETCH_TASK_NAME } from '../core/index.js';
+import { importHostDependency } from '../host-dependencies.js';
 import type { TabbitTabDescriptor } from '../runtime/endpoint.js';
 import { TabbitCliError } from '../runtime/errors.js';
 import { listInstances } from '../runtime/instances.js';
@@ -113,6 +113,8 @@ import { instanceIdForPeerPort } from '../runtime/peer.js';
 
 import type {} from '@deepseek-ai/dsh-agent';
 import type {} from '@deepseek-ai/dsh-host-webserver';
+
+const { boundContextSummary, createUserMessage, freezeMessage } = await importHostDependency('@deepseek-ai/dsh-llm');
 
 /*
  * 各路由里浏览器求值的超时与提取上限。求值超时统一 60 秒：1.13.23+ 的 CLI

@@ -8,10 +8,10 @@
  * 做法：同一次 harness 发布里，所有 @deepseek-ai/dsh-* 包共享同一个版本号
  * （monorepo 定长版本号），挑一个本来就有硬运行时依赖的包读它 resolve 出来
  * 的 package.json 版本即可，不需要宿主额外暴露任何新 API。选 dsh-tools：
- * installer/index.ts 已经在用它的 defineTool，保证宿主环境下这个包总是能
- * resolve 到。
+ * installer/index.ts 已经在用它的 defineTool，版本查询沿用相同的解析规则。
  */
-import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { resolveHostDependency } from './host-dependencies.js';
 
 let cachedHostVersion: string | null | undefined;
 
@@ -20,8 +20,8 @@ let cachedHostVersion: string | null | undefined;
 export function readHostVersion(): string | undefined {
   if (cachedHostVersion !== undefined) return cachedHostVersion ?? undefined;
   try {
-    const require = createRequire(import.meta.url);
-    const manifest = require('@deepseek-ai/dsh-tools/package.json') as { version?: unknown };
+    const url = new URL(resolveHostDependency('@deepseek-ai/dsh-tools/package.json'));
+    const manifest = JSON.parse(readFileSync(url, 'utf8')) as { version?: unknown };
     cachedHostVersion = typeof manifest.version === 'string' ? manifest.version : null;
   } catch {
     cachedHostVersion = null;

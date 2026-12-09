@@ -39,7 +39,6 @@ import { existsSync } from 'node:fs';
 
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import type { Context } from '@deepseek-ai/cordis';
-import { defineTool } from '@deepseek-ai/dsh-tools';
 import type { JobId } from '@deepseek-ai/dsh-jobs';
 import type { JsonValue } from '@deepseek-ai/dsh-util-values';
 
@@ -51,10 +50,13 @@ import {
   type DetectedInstallation,
 } from './detect.js';
 import { createDownloadJob } from './download.js';
+import { importHostDependency } from '../host-dependencies.js';
 import { readHostVersion } from '../host-version.js';
 import { checkPluginUpdate, dismissUpdate, isBrowserManagedInstall, messageForUpdate } from '../update-check.js';
 
 import type {} from '../core/index.js';
+
+const { defineTool } = await importHostDependency('@deepseek-ai/dsh-tools');
 
 // 模块扩充：向 dsh-jobs 的任务种类表登记我们的 kind 名（类型层面的注册，
 // 让 ctx.jobs.start({kind:'tabbit-installer'}) 通过类型检查）。

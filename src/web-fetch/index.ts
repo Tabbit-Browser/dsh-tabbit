@@ -32,15 +32,16 @@
 import { existsSync } from 'node:fs';
 
 import type { Context } from '@deepseek-ai/cordis';
-// WebError：dsh-web 定义的标准错误类型（带错误码），fetch 失败必须抛它，
-// dsh 才能把错误规整地渲染给模型。
-import { WebError } from '@deepseek-ai/dsh-web';
 
 import { FETCH_TASK_NAME, type TabbitService } from '../core/index.js';
+import { importHostDependency } from '../host-dependencies.js';
 import { TabbitCliError } from '../runtime/errors.js';
 import { hostnameLooksLocal, ipIsPrivate } from '../runtime/net.js';
 
 import type { WebFetchProvider, WebFetchRequest, WebFetchResult } from '@deepseek-ai/dsh-web';
+
+// 使用宿主的标准错误类型，DSH 才能把 fetch 错误按错误码渲染给模型。
+const { WebError } = await importHostDependency('@deepseek-ai/dsh-web');
 
 /* 提取正文的字符上限（在浏览器侧就截断，见 buildFetchCode）。 */
 const MAX_TEXT_CHARS = 180_000;
