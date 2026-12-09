@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Fixed the browser-vendored plugin failing to load when Schemastery, yaml, and the DSH tool, web, and llm packages live inside the host package instead of a shared `node_modules`. Those imports now resolve from the sibling `@deepseek-ai/dsh` install. Profile installs still use normal resolution, and ESM conditions are preserved so Schemastery does not load its CommonJS build.
+
 ## 0.5.1
 
 - Fixed DSH updates that installed mismatched `dsh-settings` and Schemastery versions alongside `dsh-tabbit`.
